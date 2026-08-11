@@ -106,22 +106,27 @@ async def keep_alive_loop():
 
 @bot.tree.command(name="sese_gel", description="Botu ayarlı ses kanalına sokar")
 async def sese_gel(interaction: discord.Interaction):
+    await interaction.response.defer()  # 3 saniye limitini aşmamak için önce "bekle" sinyali gönder
     guild = interaction.guild
     channel = guild.get_channel(VOICE_CHANNEL_ID)
     if channel is None:
-        await interaction.response.send_message("VOICE_CHANNEL_ID ayarlı değil ya da hatalı.", ephemeral=True)
+        await interaction.followup.send("VOICE_CHANNEL_ID ayarlı değil ya da hatalı.", ephemeral=True)
         return
-    await connect_to_voice(channel)
-    await interaction.response.send_message(f"Bağlandım: {channel.name}")
+    try:
+        await connect_to_voice(channel)
+        await interaction.followup.send(f"Bağlandım: {channel.name}")
+    except Exception as e:
+        await interaction.followup.send(f"Bağlanma hatası: {e}", ephemeral=True)
 
 
 @bot.tree.command(name="cik", description="Botu ses kanalından çıkarır")
 async def cik(interaction: discord.Interaction):
+    await interaction.response.defer()
     keep_alive_loop.stop()
     vc = interaction.guild.voice_client
     if vc:
         await vc.disconnect()
-    await interaction.response.send_message("Ses kanalından çıktım.")
+    await interaction.followup.send("Ses kanalından çıktım.")
 
 
 if __name__ == "__main__":
